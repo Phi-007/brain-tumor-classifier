@@ -15,7 +15,7 @@
 
 ---
 
-<img src="./assets/result.png" alt="Test Result" width="900"/>
+<img src="./assets/results.png" alt="Test Result" width="900"/>
 
 </div>
 
