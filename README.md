@@ -104,7 +104,6 @@ data/
 > Any image file with extension in `{.jpg,.jpeg,.png,.bmp}` inside these folders is accepted.
 
 ### Dataset Statistics
-The training code expects `data/` to contain **Training/** and **Testing/** folders, and **four class subfolders** under each split:
 
 
 | Split | Glioma | Meningioma | No Tumor | Pituitary | Total |
@@ -120,7 +119,9 @@ The training code expects `data/` to contain **Training/** and **Testing/** fold
 ```
 brain-tumor-classifier/
 │
-├── main.py                     ← Training entrypoint (Phase 1 + Phase 2)
+├── main.py                     ← (Optional) Training entrypoint (if used)
+├── notebooks/
+│   └── Brain_Tumor_Classifier.ipynb  ← Training run used to produce current results
 ├── app.py                      ← Gradio demo (HuggingFace Spaces)
 ├── requirements.txt           ← Dependencies
 ├── README.md
@@ -238,6 +239,8 @@ the randomly initialized head produces large gradients that corrupt the backbone
 **Goal:** Gently refine the entire network for MRI-specific features. The 10×
 smaller learning rate ensures the pretrained weights are nudged, not overwritten.
 
+> **Important:** The benchmark accuracies reported in the **Results** section were obtained by running the training notebook on **Google Colab** (`notebooks/Brain_Tumor_Classifier.ipynb`). They are not produced by simply running `main.py` locally.
+
 Best Phase 1 weights are loaded before Phase 2 begins.
 
 ---
@@ -250,9 +253,9 @@ nn.CrossEntropyLoss(label_smoothing=0.1)
 
 Standard cross-entropy assigns 100% probability to the correct class — this makes
 the model overconfident. Label smoothing softens the targets to `0.9 / 0.033 / 0.033 / 0.033`,
-which improves calibration and generalisation, especially for the harder
+the model overconfident. Label smoothing softens the targets so that the correct class receives `0.9` and each incorrect class receives approximately `0.0333` (`0.1/3`), ensuring the values sum to 1.
+This improves calibration and generalization, especially for the harder
 `meningioma` class.
-
 ---
 
 ### Learning Rate Schedule
@@ -339,6 +342,7 @@ CUDA-compatible GPU (recommended) or CPU
 
 ```bash
 # 1. Clone the repository
+# Replace YOUR_USERNAME with your actual GitHub username
 git clone https://github.com/YOUR_USERNAME/brain-tumor-classifier.git
 cd brain-tumor-classifier
 
@@ -384,21 +388,25 @@ python app.py
 <a name="running-on-google-colab"></a>
 ## ☁️ Running on Google Colab
 
+This project was trained in a Colab notebook: [`notebooks/Brain_Tumor_Classifier.ipynb`](./notebooks/Brain_Tumor_Classifier.ipynb) (the accuracies reported in **Results** come from this notebook).
+
 ```python
 # Mount Drive (optional, for saving weights)
 from google.colab import drive
 drive.mount('/content/drive')
 
+
 # Install Kaggle and download dataset
 !pip install kaggle
 !kaggle datasets download -d masoudnickparvar/brain-tumor-mri-dataset
 !unzip brain-tumor-mri-dataset.zip -d data/
-
 # Clone this repo and run
+# NOTE: Replace YOUR_USERNAME with your actual GitHub username
 !git clone https://github.com/YOUR_USERNAME/brain-tumor-classifier.git
-%cd brain-tumor-classifier
+cd brain-tumor-classifier
 !pip install -r requirements.txt
-!python brain_tumor_classifier.py
+!python main.py
+!python main.py
 ```
 
 ---
@@ -411,8 +419,9 @@ After training, deploy the interactive demo in 4 steps:
 ```bash
 # 1. Create a new Gradio Space at huggingface.co/new-space
 
-# 2. Clone your Space
+# Replace YOUR_USERNAME with your actual HuggingFace username
 git clone https://huggingface.co/spaces/YOUR_USERNAME/brain-tumor-classifier
+cd brain-tumor-classifier
 cd brain-tumor-classifier
 
 # 3. Copy the required files
